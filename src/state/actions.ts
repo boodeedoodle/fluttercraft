@@ -1,8 +1,2 @@
-import type { EditorStoreState } from "./editor-store";
-
-export function selectNode(state: EditorStoreState, nodeId: string | null): EditorStoreState {
-  return {
-    ...state,
-    selectedNodeId: nodeId,
-  };
-}
+// Actions are now part of the Zustand store in editor-store.ts
+// This file is kept for future action helpers if needed

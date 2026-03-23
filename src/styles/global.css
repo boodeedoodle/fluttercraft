@@ -26,14 +26,100 @@ input {
 }
 
 .app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-body {
   display: grid;
   grid-template-columns: 280px 1fr 320px;
-  min-height: 100vh;
+  flex: 1;
+}
+
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.save-status {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.3);
+}
+
+.save-status.saved {
+  color: #22c55e;
+}
+
+.save-status.unsaved {
+  color: #f59e0b;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-secondary {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.btn-secondary:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+
+.btn-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.3);
 }
 
 .panel {
   border-right: 1px solid rgba(148, 163, 184, 0.16);
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-left {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .panel-right {
@@ -180,6 +266,9 @@ input {
   padding: 4px 8px;
   border-radius: 6px;
   transition: background-color 0.15s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .tree-node__label:hover {
@@ -189,6 +278,43 @@ input {
 .tree-node__label--selected {
   background-color: rgba(59, 130, 246, 0.25);
   color: #e2e8f0;
+}
+
+.tree-node-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.tree-node__label:hover .tree-node-actions {
+  opacity: 1;
+}
+
+.tree-node-action {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s ease;
+}
+
+.tree-node-action:hover {
+  background: rgba(59, 130, 246, 0.3);
+  color: #93c5fd;
+}
+
+.tree-node-action--delete:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
 }
 
 .inspector-content {
@@ -263,6 +389,7 @@ input {
 .preview-node {
   cursor: pointer;
   transition: outline 0.15s ease;
+  position: relative;
 }
 
 .preview-node--selected {
@@ -275,4 +402,84 @@ input {
   outline: 2px solid rgba(59, 130, 246, 0.4);
   outline-offset: 2px;
   border-radius: 8px;
+}
+
+/* Make all preview elements pass through clicks */
+.preview,
+.preview-text,
+.preview-button,
+.preview-input,
+.preview-image,
+.preview-icon,
+.preview-spacer,
+.preview-unknown,
+.preview-box,
+.preview-slot,
+.preview-slot__label,
+.preview-scaffold,
+.preview-column,
+.preview-row,
+.preview-list,
+.preview-stack {
+  pointer-events: none;
+}
+
+/* Ensure palette items are clickable */
+.palette-list {
+  pointer-events: auto;
+}
+
+.palette-item {
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+
+.palette-item:hover {
+  background: rgba(59, 130, 246, 0.15);
+}
+
+.palette-item small {
+  pointer-events: none;
+}
+
+.export-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.export-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.export-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.export-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.export-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.export-code {
+  max-height: 400px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #e2e8f0;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.8rem;
+  white-space: pre;
 }

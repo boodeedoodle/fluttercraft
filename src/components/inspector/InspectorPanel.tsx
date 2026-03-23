@@ -1,32 +1,29 @@
 import { useEditorStore } from '../../state/editor-store';
 import type { WidgetNode } from '../../core/schema/document-schema';
+import { ExportPanel } from '../export/ExportPanel';
 
 export function InspectorPanel() {
   const { document, selectedNodeId, updateNodeProps } = useEditorStore();
 
   const selectedNode = findNodeById(document.screen.root, selectedNodeId);
 
-  if (!selectedNodeId || !selectedNode) {
-    return (
-      <section className="panel-section">
-        <div className="panel-section__header">Inspector</div>
-        <div className="empty-state">
-          Select a widget to edit its supported Flutter properties.
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="panel-section">
       <div className="panel-section__header">Inspector</div>
-      <div className="inspector-content">
-        <div className="inspector-node-info">
-          <strong>{selectedNode.type}</strong>
-          <small className="inspector-node-id">{selectedNode.id}</small>
+      {!selectedNodeId || !selectedNode ? (
+        <div className="empty-state">
+          Select a widget to edit its supported Flutter properties.
         </div>
-        <NodeProperties node={selectedNode} onUpdate={updateNodeProps} />
-      </div>
+      ) : (
+        <div className="inspector-content">
+          <div className="inspector-node-info">
+            <strong>{selectedNode.type}</strong>
+            <small className="inspector-node-id">{selectedNode.id}</small>
+          </div>
+          <NodeProperties node={selectedNode} onUpdate={updateNodeProps} />
+        </div>
+      )}
+      <ExportPanel />
     </section>
   );
 }
@@ -83,6 +80,20 @@ function NodeProperties({ node, onUpdate }: NodePropertiesProps) {
     case 'Scaffold':
       return (
         <ScaffoldProperties
+          node={node}
+          onUpdate={(props) => onUpdate(node.id, props)}
+        />
+      );
+    case 'Container':
+      return (
+        <ContainerProperties
+          node={node}
+          onUpdate={(props) => onUpdate(node.id, props)}
+        />
+      );
+    case 'Card':
+      return (
+        <CardProperties
           node={node}
           onUpdate={(props) => onUpdate(node.id, props)}
         />
@@ -249,6 +260,75 @@ function ScaffoldProperties({ node, onUpdate }: ScaffoldPropertiesProps) {
           type="color"
           value={String(node.props.backgroundColor ?? '#FFFFFF')}
           onChange={(e) => onUpdate({ backgroundColor: e.target.value })}
+        />
+      </div>
+    </div>
+  );
+}
+
+interface ContainerPropertiesProps {
+  node: WidgetNode;
+  onUpdate: (props: Record<string, unknown>) => void;
+}
+
+function ContainerProperties({ node, onUpdate }: ContainerPropertiesProps) {
+  return (
+    <div className="inspector-properties">
+      <div className="inspector-property">
+        <label htmlFor="container-padding">Padding</label>
+        <input
+          id="container-padding"
+          type="number"
+          value={Number(node.props.padding ?? 0)}
+          onChange={(e) => onUpdate({ padding: Number(e.target.value) })}
+        />
+      </div>
+      <div className="inspector-property">
+        <label htmlFor="container-bg">Background Color</label>
+        <input
+          id="container-bg"
+          type="color"
+          value={String(node.props.backgroundColor ?? '#FFFFFF')}
+          onChange={(e) => onUpdate({ backgroundColor: e.target.value })}
+        />
+      </div>
+    </div>
+  );
+}
+
+interface CardPropertiesProps {
+  node: WidgetNode;
+  onUpdate: (props: Record<string, unknown>) => void;
+}
+
+function CardProperties({ node, onUpdate }: CardPropertiesProps) {
+  return (
+    <div className="inspector-properties">
+      <div className="inspector-property">
+        <label htmlFor="card-padding">Padding</label>
+        <input
+          id="card-padding"
+          type="number"
+          value={Number(node.props.padding ?? 16)}
+          onChange={(e) => onUpdate({ padding: Number(e.target.value) })}
+        />
+      </div>
+      <div className="inspector-property">
+        <label htmlFor="card-elevation">Elevation</label>
+        <input
+          id="card-elevation"
+          type="number"
+          value={Number(node.props.elevation ?? 2)}
+          onChange={(e) => onUpdate({ elevation: Number(e.target.value) })}
+        />
+      </div>
+      <div className="inspector-property">
+        <label htmlFor="card-radius">Border Radius</label>
+        <input
+          id="card-radius"
+          type="number"
+          value={Number(node.props.borderRadius ?? 8)}
+          onChange={(e) => onUpdate({ borderRadius: Number(e.target.value) })}
         />
       </div>
     </div>

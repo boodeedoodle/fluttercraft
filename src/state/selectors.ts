@@ -1,9 +1,2 @@
-import type { EditorStoreState } from "./editor-store";
-
-export function getSelectedNodeId(state: EditorStoreState) {
-  return state.selectedNodeId;
-}
-
-export function getDocument(state: EditorStoreState) {
-  return state.document;
-}
+// Selectors are now part of the Zustand store in editor-store.ts
+// This file is kept for future selector helpers if needed

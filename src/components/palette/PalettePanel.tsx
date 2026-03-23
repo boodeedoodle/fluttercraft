@@ -1,22 +1,21 @@
 import { WIDGET_DEFINITIONS } from '../../core/schema/widget-definitions';
 import { createWidgetNode } from '../../core/defaults/create-default-document';
 import { useEditorStore } from '../../state/editor-store';
-import { canHaveMultipleChildren, canHaveSingleChild } from '../../core/validation/parent-child-rules';
+import { canHaveMultipleChildren, canHaveSingleChild, isLeafWidget } from '../../core/validation/parent-child-rules';
+import type { WidgetNode } from '../../core/schema/document-schema';
 
 export function PalettePanel() {
   const { document, selectedNodeId, addNode } = useEditorStore();
 
   const handleWidgetClick = (widgetType: string) => {
     if (!selectedNodeId) {
-      // If nothing selected, try to add to the body slot
+      // If nothing selected, try to add to the body slot's content (usually a Column)
       const scaffold = document.screen.root;
       const bodyChild = scaffold.children.find(
-        (child): child is { slot: 'body'; node: any } => 'slot' in child && child.slot === 'body'
+        (child): child is { slot: 'body'; node: WidgetNode } => 'slot' in child && child.slot === 'body'
       );
       if (bodyChild && bodyChild.node) {
-        const targetNode = canHaveMultipleChildren(bodyChild.node.type)
-          ? bodyChild.node
-          : bodyChild.node;
+        const targetNode = bodyChild.node;
         const newNode = createWidgetNode(widgetType as any);
         addNode(targetNode.id, newNode);
       }
@@ -27,6 +26,24 @@ export function PalettePanel() {
     const selectedNode = findNodeById(document.screen.root, selectedNodeId);
     if (!selectedNode) return;
 
+    // Special case: Scaffold uses slots, add to body slot's content
+    if (selectedNode.type === 'Scaffold') {
+      const bodyChild = selectedNode.children.find(
+        (child): child is { slot: 'body'; node: WidgetNode } => 'slot' in child && child.slot === 'body'
+      );
+      if (bodyChild && bodyChild.node) {
+        const targetNode = bodyChild.node;
+        const newNode = createWidgetNode(widgetType as any);
+        addNode(targetNode.id, newNode);
+      }
+      return;
+    }
+
+    // Leaf widgets cannot have children
+    if (isLeafWidget(selectedNode.type)) {
+      return;
+    }
+
     // Check if this widget type can have children
     if (canHaveMultipleChildren(selectedNode.type)) {
       const newNode = createWidgetNode(widgetType as any);
@@ -35,7 +52,6 @@ export function PalettePanel() {
       const newNode = createWidgetNode(widgetType as any);
       addNode(selectedNode.id, newNode);
     }
-    // Otherwise, do nothing - invalid drop target
   };
 
   return (
@@ -61,7 +77,7 @@ export function PalettePanel() {
   );
 }
 
-function findNodeById(node: any, nodeId: string | null): any | null {
+function findNodeById(node: WidgetNode, nodeId: string | null): WidgetNode | null {
   if (!nodeId) return null;
   if (node.id === nodeId) return node;
 
