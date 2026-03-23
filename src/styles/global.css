@@ -84,6 +84,15 @@ input {
   flex: 1;
 }
 
+.palette-hint {
+  margin-top: 12px;
+  padding: 8px;
+  color: #64748b;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: 8px;
+}
+
 .phone-frame {
   width: 390px;
   min-height: 760px;
@@ -161,7 +170,109 @@ input {
   background: rgba(248, 250, 252, 0.85);
 }
 
-.empty-state,
+.empty-state {
+  color: #cbd5e1;
+}
+
 .tree-node__label {
   color: #cbd5e1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.tree-node__label:hover {
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.tree-node__label--selected {
+  background-color: rgba(59, 130, 246, 0.25);
+  color: #e2e8f0;
+}
+
+.inspector-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inspector-node-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.inspector-node-id {
+  color: #64748b;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.75rem;
+}
+
+.inspector-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inspector-property {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector-property label {
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.inspector-property input[type='text'],
+.inspector-property input[type='number'],
+.inspector-property select {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.inspector-property input[type='text']:focus,
+.inspector-property input[type='number']:focus,
+.inspector-property select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.inspector-property input[type='color'] {
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  padding: 4px;
+  background: rgba(15, 23, 42, 0.6);
+  width: 100%;
+  height: 40px;
+  cursor: pointer;
+}
+
+.preview-node {
+  cursor: pointer;
+  transition: outline 0.15s ease;
+}
+
+.preview-node--selected {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.preview-node:hover {
+  outline: 2px solid rgba(59, 130, 246, 0.4);
+  outline-offset: 2px;
+  border-radius: 8px;
 }
