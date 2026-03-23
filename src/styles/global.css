@@ -390,12 +390,18 @@ input {
   cursor: pointer;
   transition: outline 0.15s ease;
   position: relative;
+  pointer-events: auto !important;
+}
+
+.preview-node:hover {
+  z-index: 10;
 }
 
 .preview-node--selected {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
   border-radius: 8px;
+  z-index: 5;
 }
 
 .preview-node:hover {
@@ -404,24 +410,9 @@ input {
   border-radius: 8px;
 }
 
-/* Make all preview elements pass through clicks */
-.preview,
-.preview-text,
-.preview-button,
-.preview-input,
-.preview-image,
-.preview-icon,
-.preview-spacer,
-.preview-unknown,
-.preview-box,
-.preview-slot,
-.preview-slot__label,
-.preview-scaffold,
-.preview-column,
-.preview-row,
-.preview-list,
-.preview-stack {
-  pointer-events: none;
+/* Ensure preview-node wrapper captures clicks */
+.preview-node {
+  pointer-events: auto !important;
 }
 
 /* Ensure palette items are clickable */
@@ -482,4 +473,48 @@ input {
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 0.8rem;
   white-space: pre;
+}
+
+/* Notification Toast */
+.notification-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 9999;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  animation: slide-up 0.3s ease-out;
+  max-width: 90%;
+  text-align: center;
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+.notification-toast--info {
+  background: rgba(59, 130, 246, 0.9);
+  color: #ffffff;
+}
+
+.notification-toast--warning {
+  background: rgba(245, 158, 11, 0.9);
+  color: #ffffff;
+}
+
+.notification-toast--error {
+  background: rgba(239, 68, 68, 0.9);
+  color: #ffffff;
 }

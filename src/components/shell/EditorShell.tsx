@@ -3,6 +3,22 @@ import { InspectorPanel } from '../inspector/InspectorPanel';
 import { PalettePanel } from '../palette/PalettePanel';
 import { TreePanel } from '../tree/TreePanel';
 import { EditorHeader } from './EditorHeader';
+import { useEditorStore } from '../../state/editor-store';
+
+function NotificationToast() {
+  const { notification, clearNotification } = useEditorStore();
+  
+  if (!notification) return null;
+  
+  return (
+    <div
+      className={`notification-toast notification-toast--${notification.type}`}
+      onClick={clearNotification}
+    >
+      {notification.message}
+    </div>
+  );
+}
 
 export function EditorShell() {
   return (
@@ -20,6 +36,7 @@ export function EditorShell() {
           <InspectorPanel />
         </aside>
       </div>
+      <NotificationToast />
     </div>
   );
 }

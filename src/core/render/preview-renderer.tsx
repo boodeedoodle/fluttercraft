@@ -43,8 +43,12 @@ export function PreviewRenderer({
 }: PreviewRendererProps) {
   const isSelected = selectedNodeId === node.id;
 
-  const handleClick = () => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nodeInfo = `${node.type} (${node.id}) - "${node.props?.text || node.props?.label || 'no text'}"`;
+    console.log('[PreviewRenderer] Clicked node:', nodeInfo);
     if (onNodeClick) {
+      console.log('[PreviewRenderer] Calling onNodeClick with:', node.id);
       onNodeClick(node.id);
     }
   };
@@ -53,7 +57,12 @@ export function PreviewRenderer({
     switch (node.type) {
       case 'Scaffold':
         return (
-          <div className="preview preview-scaffold">
+          <div
+            className="preview preview-scaffold"
+            style={{
+              backgroundColor: String(node.props.backgroundColor ?? '#FFFFFF'),
+            }}
+          >
             {renderChildren(node.children, selectedNodeId, onNodeClick)}
           </div>
         );
@@ -72,19 +81,37 @@ export function PreviewRenderer({
       case 'Container':
       case 'Card':
         return (
-          <div className="preview preview-box">
+          <div
+            className="preview preview-box"
+            style={{
+              backgroundColor: String(node.props.backgroundColor ?? 'transparent'),
+              borderRadius: node.type === 'Card' ? `${Number(node.props.borderRadius ?? 8)}px` : undefined,
+            }}
+          >
             {renderChildren(node.children, selectedNodeId, onNodeClick)}
           </div>
         );
       case 'Text':
         return (
-          <div className="preview preview-text">
+          <div
+            className="preview preview-text"
+            style={{
+              fontSize: `${Number(node.props.fontSize ?? 16)}px`,
+              fontWeight: String(node.props.fontWeight ?? 'normal'),
+            }}
+          >
             {String(node.props.text ?? 'Text')}
           </div>
         );
       case 'ElevatedButton':
         return (
-          <button className="preview preview-button" type="button">
+          <button
+            className="preview preview-button"
+            type="button"
+            style={{
+              backgroundColor: String(node.props.backgroundColor ?? '#111827'),
+            }}
+          >
             {String(node.props.label ?? 'Button')}
           </button>
         );
@@ -97,10 +124,26 @@ export function PreviewRenderer({
           />
         );
       case 'Image':
-        return <div className="preview preview-image">Image</div>;
+        return (
+          <div
+            className="preview preview-image"
+            style={{
+              width: `${Number(node.props.width ?? 200)}px`,
+              height: `${Number(node.props.height ?? 150)}px`,
+            }}
+          >
+            Image
+          </div>
+        );
       case 'Icon':
         return (
-          <div className="preview preview-icon">
+          <div
+            className="preview preview-icon"
+            style={{
+              fontSize: `${Number(node.props.size ?? 24)}px`,
+              color: String(node.props.color ?? '#000000'),
+            }}
+          >
             {String(node.props.icon ?? 'Icon')}
           </div>
         );

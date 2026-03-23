@@ -5,7 +5,7 @@ import { canHaveMultipleChildren, canHaveSingleChild, isLeafWidget } from '../..
 import type { WidgetNode } from '../../core/schema/document-schema';
 
 export function PalettePanel() {
-  const { document, selectedNodeId, addNode } = useEditorStore();
+  const { document, selectedNodeId, addNode, showNotification } = useEditorStore();
 
   const handleWidgetClick = (widgetType: string) => {
     if (!selectedNodeId) {
@@ -18,13 +18,19 @@ export function PalettePanel() {
         const targetNode = bodyChild.node;
         const newNode = createWidgetNode(widgetType as any);
         addNode(targetNode.id, newNode);
+        showNotification(`Added ${widgetType} to body`, 'info');
+      } else {
+        showNotification('Could not find body slot in Scaffold', 'error');
       }
       return;
     }
 
     // Find the selected node and check if it can have children
     const selectedNode = findNodeById(document.screen.root, selectedNodeId);
-    if (!selectedNode) return;
+    if (!selectedNode) {
+      showNotification('Selected node not found', 'error');
+      return;
+    }
 
     // Special case: Scaffold uses slots, add to body slot's content
     if (selectedNode.type === 'Scaffold') {
@@ -35,12 +41,16 @@ export function PalettePanel() {
         const targetNode = bodyChild.node;
         const newNode = createWidgetNode(widgetType as any);
         addNode(targetNode.id, newNode);
+        showNotification(`Added ${widgetType} to Scaffold body`, 'info');
+      } else {
+        showNotification('Scaffold body slot not found', 'error');
       }
       return;
     }
 
     // Leaf widgets cannot have children
     if (isLeafWidget(selectedNode.type)) {
+      showNotification(`Cannot add children to ${selectedNode.type}`, 'warning');
       return;
     }
 
@@ -48,9 +58,15 @@ export function PalettePanel() {
     if (canHaveMultipleChildren(selectedNode.type)) {
       const newNode = createWidgetNode(widgetType as any);
       addNode(selectedNode.id, newNode);
+      showNotification(`Added ${widgetType} to ${selectedNode.type}`, 'info');
     } else if (canHaveSingleChild(selectedNode.type) && selectedNode.children.length === 0) {
       const newNode = createWidgetNode(widgetType as any);
       addNode(selectedNode.id, newNode);
+      showNotification(`Added ${widgetType} to ${selectedNode.type}`, 'info');
+    } else if (canHaveSingleChild(selectedNode.type) && selectedNode.children.length > 0) {
+      showNotification(`${selectedNode.type} can only have one child`, 'warning');
+    } else {
+      showNotification(`Cannot add ${widgetType} to ${selectedNode.type}`, 'warning');
     }
   };
 

@@ -10,16 +10,20 @@ interface EditorStore {
   document: ScreenDocument;
   selectedNodeId: string | null;
   saveStatus: 'saved' | 'unsaved' | 'loading';
+  notification: { message: string; type: 'info' | 'warning' | 'error' } | null;
   setDocument: (doc: ScreenDocument, skipSave?: boolean) => void;
   selectNode: (nodeId: string | null) => void;
   updateNodeProps: (nodeId: string, props: Record<string, unknown>) => void;
   addNode: (parentId: string, node: WidgetNode) => void;
   deleteNode: (nodeId: string) => void;
   moveNode: (nodeId: string, direction: 'up' | 'down') => void;
+  reorderChildren: (parentId: string, slotKey: string, oldIndex: number, newIndex: number) => void;
   resetToDefault: () => void;
   exportJSON: () => string;
   importJSON: (json: string) => void;
   markSaved: () => void;
+  showNotification: (message: string, type?: 'info' | 'warning' | 'error', duration?: number) => void;
+  clearNotification: () => void;
 }
 
 // Load initial document from localStorage or use default
@@ -35,10 +39,13 @@ function getInitialDocument(): ScreenDocument {
   return createDefaultDocument();
 }
 
+let notificationTimeout: ReturnType<typeof setTimeout> | null = null;
+
 export const useEditorStore = create<EditorStore>((set, get) => ({
   document: getInitialDocument(),
   selectedNodeId: null,
   saveStatus: 'saved',
+  notification: null,
   setDocument: (doc, skipSave = false) => {
     set({ document: doc, saveStatus: skipSave ? 'saved' : 'unsaved' });
     if (!skipSave) {
@@ -46,7 +53,10 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       set({ saveStatus: 'saved' });
     }
   },
-  selectNode: (nodeId) => set({ selectedNodeId: nodeId }),
+  selectNode: (nodeId) => {
+    console.log('[EditorStore] selectNode called with:', nodeId);
+    set({ selectedNodeId: nodeId });
+  },
   updateNodeProps: (nodeId, newProps) =>
     set((state) => {
       const newDoc = updateNodeInTree(state.document, nodeId, (node) => ({
@@ -60,7 +70,8 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     set((state) => {
       const newDoc = addNodeToTree(state.document, parentId, newNode);
       saveDocument(serializeDocument(newDoc));
-      return { document: newDoc, saveStatus: 'saved' };
+      // Auto-select the newly added node
+      return { document: newDoc, selectedNodeId: newNode.id, saveStatus: 'saved' };
     }),
   deleteNode: (nodeId) =>
     set((state) => {
@@ -71,6 +82,12 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
   moveNode: (nodeId, direction) =>
     set((state) => {
       const newDoc = moveNodeInTree(state.document, nodeId, direction);
+      saveDocument(serializeDocument(newDoc));
+      return { document: newDoc, saveStatus: 'saved' };
+    }),
+  reorderChildren: (parentId, slotKey, oldIndex, newIndex) =>
+    set((state) => {
+      const newDoc = reorderChildrenInTree(state.document, parentId, slotKey, oldIndex, newIndex);
       saveDocument(serializeDocument(newDoc));
       return { document: newDoc, saveStatus: 'saved' };
     }),
@@ -90,6 +107,25 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
     }
   },
   markSaved: () => set({ saveStatus: 'saved' }),
+  showNotification: (message, type = 'info', duration = 3000) => {
+    // Clear any existing timeout
+    if (notificationTimeout) {
+      clearTimeout(notificationTimeout);
+    }
+    set({ notification: { message, type } });
+    // Auto-clear after duration
+    notificationTimeout = setTimeout(() => {
+      set({ notification: null });
+      notificationTimeout = null;
+    }, duration);
+  },
+  clearNotification: () => {
+    if (notificationTimeout) {
+      clearTimeout(notificationTimeout);
+      notificationTimeout = null;
+    }
+    set({ notification: null });
+  },
 }));
 
 function updateNodeInTree(
@@ -250,4 +286,69 @@ function moveNodeInTree(document: ScreenDocument, nodeId: string, direction: 'up
       root: moveNode(document.screen.root),
     },
   };
+}
+
+function reorderChildrenInTree(
+  document: ScreenDocument,
+  parentId: string,
+  slotKey: string,
+  oldIndex: number,
+  newIndex: number
+): ScreenDocument {
+  const reorderNode = (node: WidgetNode): WidgetNode => {
+    if (node.id === parentId) {
+      // Handle direct children (WidgetNode[] stored directly in children array)
+      if (slotKey === 'children') {
+        const directChildren = node.children.filter((c): c is WidgetNode => !('slot' in c));
+        const reorderedDirectChildren = arrayMove(directChildren, oldIndex, newIndex);
+        // Reconstruct children array: keep slots in place, reorder direct children
+        const newChildren: Array<WidgetNode | SlotChild> = [];
+        let directIndex = 0;
+        for (const child of node.children) {
+          if ('slot' in child) {
+            newChildren.push(child);
+          } else {
+            newChildren.push(reorderedDirectChildren[directIndex++]);
+          }
+        }
+        return { ...node, children: newChildren };
+      }
+      
+      // Handle slot-based children (e.g., Scaffold's body slot)
+      return {
+        ...node,
+        children: node.children.map((child) => {
+          if ('slot' in child && child.slot === slotKey) {
+            const newSlotChildren = arrayMove([child.node], oldIndex, newIndex);
+            return { ...child, node: newSlotChildren[0] };
+          }
+          return child;
+        }),
+      };
+    }
+    return {
+      ...node,
+      children: node.children.map((child) => {
+        if ('slot' in child) {
+          return { ...child, node: reorderNode(child.node) };
+        }
+        return reorderNode(child);
+      }),
+    };
+  };
+
+  return {
+    ...document,
+    screen: {
+      ...document.screen,
+      root: reorderNode(document.screen.root),
+    },
+  };
+}
+
+function arrayMove<T>(array: T[], from: number, to: number): T[] {
+  const newArray = [...array];
+  const [removed] = newArray.splice(from, 1);
+  newArray.splice(to, 0, removed);
+  return newArray;
 }
